@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой дневник</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Spectral:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4efe4;
+    --paper-card: #fbf8f0;
+    --ink: #2b2620;
+    --ink-soft: #6b6356;
+    --ink-faint: #9c9384;
+    --line: #ddd4c2;
+    --accent: #8a5a3c;
+    --accent-soft: #c89b6e;
+    --shadow: rgba(60, 48, 34, 0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(200,155,110,0.06), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(138,90,60,0.05), transparent 45%);
+    color: var(--ink);
+    font-family: 'Spectral', Georgia, serif;
+    line-height: 1.7;
+    min-height: 100vh;
+    padding: 0 1.5rem 5rem;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    padding: 4rem 0 2.5rem;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 1px;
+    background: var(--accent-soft);
+    margin: 1.75rem auto 0;
+  }
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: clamp(2.8rem, 8vw, 4.2rem);
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .subtitle {
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    margin-top: 0.85rem;
+    letter-spacing: 0.02em;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin: 2rem 0 3rem;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat .lbl {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-faint);
+    margin-top: 0.4rem;
+  }
+
+  .editor {
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 2rem 2.25rem;
+    box-shadow: 0 12px 30px -18px var(--shadow);
+    margin-bottom: 3.5rem;
+  }
+  .editor input.title-in,
+  .editor textarea {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: 'Spectral', serif;
+    color: var(--ink);
+    resize: none;
+    outline: none;
+  }
+  .editor input.title-in {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.85rem;
+    font-weight: 600;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 1rem;
+  }
+  .editor input.title-in::placeholder { color: var(--ink-faint); font-style: italic; }
+  .editor textarea {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    min-height: 120px;
+    margin-bottom: 1.25rem;
+  }
+  .editor textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+
+  .moods { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .mood {
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 100px;
+    padding: 0.4rem 0.95rem;
+    font-family: 'Spectral', serif;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mood:hover { border-color: var(--accent-soft); }
+  .mood.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fbf8f0;
+  }
+
+  .actions { display: flex; align-items: center; gap: 1rem; }
+  .btn {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 0.65rem 1.75rem;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fbf8f0;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn:hover { background: #74462d; border-color: #74462d; }
+  .btn-cancel {
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: transparent;
+    font-style: italic;
+  }
+  .btn-cancel:hover { color: var(--ink); }
+
+  .entries-head {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.6rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .entries-head .search {
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    font-family: 'Spectral', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--ink);
+    outline: none;
+    width: 160px;
+    padding: 0.2rem 0;
+  }
+
+  .entry {
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 22px -18px var(--shadow);
+    position: relative;
+    animation: fade 0.4s ease;
+  }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .entry h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .entry .date {
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    margin-top: 0.3rem;
+    text-transform: uppercase;
+  }
+  .entry .mood-tag {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--accent);
+    border: 1px solid var(--accent-soft);
+    border-radius: 100px;
+    padding: 0.2rem 0.75rem;
+    white-space: nowrap;
+  }
+  .entry .body {
+    margin-top: 1rem;
+    font-size: 1.05rem;
+    line-height: 1.85;
+    white-space: pre-wrap;
+    color: #3a342b;
+  }
+  .entry-actions { margin-top: 1.25rem; display: flex; gap: 1.25rem; }
+  .entry-actions button {
+    background: none;
+    border: none;
+    font-family: 'Spectral', serif;
+    font-style: italic;
+    font-size: 0.92rem;
+    color: var(--ink-faint);
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.2s;
+  }
+  .entry-actions button:hover { color: var(--accent); }
+  .entry-actions button.del:hover { color: #a8392f; }
+
+  .empty {
+    text-align: center;
+    color: var(--ink-faint);
+    font-style: italic;
+    font-size: 1.1rem;
+    padding: 3rem 0;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 4rem;
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="title">Мой дневник</h1>
+    <p class="subtitle">страницы тихих дней</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="s-count">0</div><div class="lbl">записей</div></div>
+    <div class="stat"><div class="num" id="s-words">0</div><div class="lbl">слов</div></div>
+    <div class="stat"><div class="num" id="s-streak">0</div><div class="lbl">дней подряд</div></div>
+  </div>
+
+  <div class="editor">
+    <input type="text" class="title-in" id="f-title" placeholder="Заголовок записи…">
+    <textarea id="f-body" placeholder="Что произошло сегодня? О чём вы думаете?"></textarea>
+    <div class="moods" id="moods">
+      <button class="mood" data-m="Отлично">Отлично</button>
+      <button class="mood" data-m="Хорошо">Хорошо</button>
+      <button class="mood" data-m="Нормально">Нормально</button>
+      <button class="mood" data-m="Грустно">Грустно</button>
+      <button class="mood" data-m="Устал">Устал</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="save">Записать</button>
+      <button class="btn btn-cancel" id="cancel" style="display:none;">Отмена</button>
+    </div>
+  </div>
+
+  <div class="entries-head">
+    <span>Записи</span>
+    <input type="text" class="search" id="search" placeholder="поиск…">
+  </div>
+  <div id="entries"></div>
+
+  <footer>Записи хранятся только в этом браузере, на вашем устройстве.</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'my-diary-entries-v1';
+  var mood = 'Хорошо';
+  var editing = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function save(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
+
+  function setMood(m) {
+    mood = m;
+    document.querySelectorAll('.mood').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-m') === m);
+    });
+  }
+
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) +
+      ' · ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function words(list) {
+    var n = 0;
+    list.forEach(function (e) {
+      var t = (e.title + ' ' + e.body).trim();
+      if (t) n += t.split(/\s+/).length;
+    });
+    return n;
+  }
+
+  function streak(list) {
+    if (!list.length) return 0;
+    var days = {};
+    list.forEach(function (e) {
+      var d = new Date(e.ts); d.setHours(0, 0, 0, 0);
+      days[d.getTime()] = true;
+    });
+    var s = 0, cur = new Date(); cur.setHours(0, 0, 0, 0);
+    if (!days[cur.getTime()]) {
+      cur.setDate(cur.getDate() - 1);
+      if (!days[cur.getTime()]) return 0;
+    }
+    while (days[cur.getTime()]) { s++; cur.setDate(cur.getDate() - 1); }
+    return s;
+  }
+
+  function render() {
+    var list = load();
+    var q = ($('search').value || '').toLowerCase().trim();
+    list.sort(function (a, b) { return b.ts - a.ts; });
+
+    $('s-count').textContent = list.length;
+    $('s-words').textContent = words(list).toLocaleString('ru-RU');
+    $('s-streak').textContent = streak(list);
+
+    var shown = list.filter(function (e) {
+      if (!q) return true;
+      return (e.title + ' ' + e.body).toLowerCase().indexOf(q) !== -1;
+    });
+
+    var box = $('entries');
+    if (!shown.length) {
+      box.innerHTML = '<div class="empty">' +
+        (q ? 'Ничего не найдено.' : 'Пока пусто. Напишите первую запись выше.') + '</div>';
+      return;
+    }
+    box.innerHTML = '';
+    shown.forEach(function (e) {
+      var el = document.createElement('article');
+      el.className = 'entry';
+      var h = document.createElement('div');
+      h.className = 'entry-top';
+      h.innerHTML = '<div><h3></h3><div class="date">' + fmtDate(e.ts) +
+        '</div></div><span class="mood-tag"></span>';
+      h.querySelector('h3').textContent = e.title || 'Без заголовка';
+      h.querySelector('.mood-tag').textContent = e.mood;
+      el.appendChild(h);
+      var b = document.createElement('div');
+      b.className = 'body';
+      b.textContent = e.body;
+      el.appendChild(b);
+      var a = document.createElement('div');
+      a.className = 'entry-actions';
+      var ed = document.createElement('button');
+      ed.textContent = 'Редактировать';
+      ed.onclick = function () { startEdit(e); };
+      var dl = document.createElement('button');
+      dl.className = 'del';
+      dl.textContent = 'Удалить';
+      dl.onclick = function () { if (confirm('Удалить эту запись?')) del(e.id); };
+      a.appendChild(ed); a.appendChild(dl);
+      el.appendChild(a);
+      box.appendChild(el);
+    });
+  }
+
+  function startEdit(e) {
+    editing = e.id;
+    $('f-title').value = e.title;
+    $('f-body').value = e.body;
+    setMood(e.mood);
+    $('save').textContent = 'Сохранить';
+    $('cancel').style.display = 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetForm() {
+    editing = null;
+    $('f-title').value = '';
+    $('f-body').value = '';
+    setMood('Хорошо');
+    $('save').textContent = 'Записать';
+    $('cancel').style.display = 'none';
+  }
+
+  function del(id) {
+    save(load().filter(function (e) { return e.id !== id; }));
+    render();
+  }
+
+  function onSave() {
+    var title = $('f-title').value.trim();
+    var body = $('f-body').value.trim();
+    if (!title && !body) return;
+    var list = load();
+    if (editing) {
+      list.forEach(function (e) {
+        if (e.id === editing) { e.title = title; e.body = body; e.mood = mood; }
+      });
+    } else {
+      list.push({ id: 'e' + Date.now(), title: title, body: body, mood: mood, ts: Date.now() });
+    }
+    save(list);
+    resetForm();
+    render();
+  }
+
+  document.querySelectorAll('.mood').forEach(function (b) {
+    b.onclick = function () { setMood(b.getAttribute('data-m')); };
+  });
+  $('save').onclick = onSave;
+  $('cancel').onclick = resetForm;
+  $('search').oninput = render;
+
+  setMood('Хорошо');
+  render();
+})();
+</script>
+</body>
+</html>
